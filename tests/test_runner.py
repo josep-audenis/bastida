@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from autoharness import runner
-from autoharness.runner import IMAGE, Limits, Run, RunnerError, run_candidate
+from bastida import runner
+from bastida.runner import IMAGE, Limits, Run, RunnerError, run_candidate
 from benchmarks.orderdesk.evaluate import run_isolated
 from benchmarks.orderdesk.tasks import make_task
 
@@ -63,7 +63,7 @@ def agent(task):
         "host_secret": "HOST_SECRET" in os.environ,
         "network": attempt(lambda: socket.create_connection(("1.1.1.1", 443), timeout=3)),
         "write_candidate": attempt(lambda: open("agent.py", "a")),
-        "write_helper": attempt(lambda: open("/opt/autoharness/harness.py", "a")),
+        "write_helper": attempt(lambda: open("/opt/bastida/harness.py", "a")),
         "write_root": attempt(lambda: open("/etc/x", "w")),
         "write_tmp": attempt(lambda: open("/tmp/x", "w")),
     }
@@ -223,7 +223,7 @@ def test_the_example_candidate_works_on_the_shop():
 
 @needs_docker
 def test_no_container_is_left_behind(runs):
-    label = f"label=autoharness={os.getpid()}"
+    label = f"label=bastida={os.getpid()}"
     left = subprocess.run(["docker", "ps", "-aq", "--filter", label], capture_output=True, text=True, check=True)
     assert left.stdout == ""
 

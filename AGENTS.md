@@ -2,7 +2,7 @@
 
 ## Current status
 
-Phase 1. The `orderdesk` environment (`benchmarks/orderdesk`) and the isolated runner (`autoharness/runner.py`) exist. The
+Phase 1. The `orderdesk` environment (`benchmarks/orderdesk`) and the isolated runner (`bastida/runner.py`) exist. The
 model gateway, meta-agent and optimizer do not.
 
 ```text

@@ -13,7 +13,7 @@ Most 2026 items are unreviewed preprints.
    [MIT-licensed framework](https://github.com/stanford-iris-lab/meta-harness) ships a reusable
    propose, validate, evaluate, log, update-frontier loop with an offline mock proposer. That covers much of this
    project's specification. Dozens of follow-ups appeared in the nine months since.
-2. **The name is taken for the same topic.** [AutoHarness (arXiv 2603.03329)](https://arxiv.org/abs/2603.03329),
+2. **The working name was taken for the same topic,** so the project is now called Bastida. Earlier users: [AutoHarness (arXiv 2603.03329)](https://arxiv.org/abs/2603.03329),
    the PyPI package [`autoharness`](https://pypi.org/project/autoharness/), and
    [neosigmaai/auto-harness](https://github.com/neosigmaai/auto-harness), which has the same repository name and purpose.
 3. **It can work, but not everywhere.** Several systems report held-out gains. Under matched budgets, gains on some

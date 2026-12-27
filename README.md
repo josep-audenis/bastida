@@ -1,16 +1,15 @@
-# AutoHarness
+# Bastida
 
 ### What if AI agents could engineer better AI agents?
 
-AutoHarness is a harness optimizer built from first principles. Give it a task environment and a budget, and it writes an
+Bastida is a harness optimizer built from first principles. Give it a task environment and a budget, and it writes an
 agent, watches it fail, rewrites it and keeps what works.
 
 A *harness* is the software around a language model: what the model sees, which tools it can use, how it recovers from
 errors and when it stops. Think of AutoML, applied to that software instead of to the model.
 
 > **Status: early.** The first test environment and the isolated runner work. The optimizer does not exist yet, and no
-> result is claimed. The name is provisional: a separate paper, [AutoHarness (Lou et al., 2026)](https://arxiv.org/abs/2603.03329), and several other
-> projects already use it.
+> result is claimed.
 
 ## How it will work
 

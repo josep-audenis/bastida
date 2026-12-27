@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from autoharness.runner import Limits, run_candidate
+from bastida.runner import Limits, run_candidate
 
 from .tasks import Task
 from .world import INSTRUCTIONS, TOOLS

@@ -116,11 +116,11 @@ def _create(directory: Path, limits: Limits) -> str:
         f"--pids-limit={limits.processes}",
         "--ulimit=nofile=256",
         "--log-driver=none",  # otherwise Docker writes everything a candidate prints to the host's disk
-        f"--label=autoharness={os.getpid()}",
+        f"--label=bastida={os.getpid()}",
         f"--mount={_mount(directory, '/candidate')}",
-        f"--mount={_mount(HELPER, '/opt/autoharness')}",
+        f"--mount={_mount(HELPER, '/opt/bastida')}",
         "--workdir=/candidate",
-        "--env=PYTHONPATH=/opt/autoharness",
+        "--env=PYTHONPATH=/opt/bastida",
         "--env=PYTHONDONTWRITEBYTECODE=1",
     ]
     # The host enforces the time limit. `timeout` is the backup that ends the container if the host process dies.

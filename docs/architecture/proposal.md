@@ -167,7 +167,7 @@ internal interface with a scripted model and one real provider.
 | [gVisor](https://gvisor.dev/docs/) | User-space kernel | Opt-in on Linux; Docker Desktop support not confirmed |
 | MicroVM ([Firecracker](https://github.com/firecracker-microvm/firecracker), [Docker Sandboxes](https://docs.docker.com/sandboxes/security/isolation/)) | Separate kernel | Later. Firecracker needs Linux KVM; Docker Sandboxes needs a Docker sign-in |
 
-**Built** in [`autoharness/runner.py`](../../autoharness/runner.py), with hostile candidates as tests. Flags: no network, non-root user, read-only root, temporary work directory, all capabilities dropped,
+**Built** in [`bastida/runner.py`](../../bastida/runner.py), with hostile candidates as tests. Flags: no network, non-root user, read-only root, temporary work directory, all capabilities dropped,
 `no-new-privileges`, default seccomp profile, and limits on memory, CPU, processes, time and output size. One container per
 trial. No host mounts beyond the candidate files, read-only, and no Docker socket.
 
@@ -273,7 +273,7 @@ Each phase ends with something that runs and can be shown.
 Phase 1 layout, to grow only when needed:
 
 ```text
-autoharness/       runner, later gateway and optimizer; needs no installation
+bastida/           runner, later gateway and optimizer; needs no installation
 benchmarks/orderdesk/
 examples/          handwritten candidates
 tests/

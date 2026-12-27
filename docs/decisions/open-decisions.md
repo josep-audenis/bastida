@@ -3,7 +3,7 @@
 Record the choice, date and reason here when a decision is settled. Background:
 [architecture proposal](../architecture/proposal.md), [related work](../research/related-work.md).
 
-Decisions 2 and 3 affect Phase 1. The rest can wait until the phase named.
+Decision 3 affects Phase 1. The rest can wait until the phase named.
 
 ## 1. What is this project? **Settled 2026-12-27**
 
@@ -12,14 +12,11 @@ Decisions 2 and 3 affect Phase 1. The rest can wait until the phase named.
   evidence that the approach can work.
 - **Rejected:** a large controlled study of edit scope against budget. It stays an optional later experiment.
 
-## 2. Does the name stay?
+## 2. What is the project called? **Settled 2026-12-27**
 
-- **Problem:** a February 2026 paper on the same topic is called AutoHarness. The PyPI name `autoharness` is taken by an
-  unrelated developer tool. `neosigmaai/auto-harness` has the same repository name and purpose. `auto-harness` returned 404
-  on PyPI, but PyPI may reject it as too similar; this was not tested.
-- **Recommendation:** rename before publishing anything. Search results, citations and `pip install` would all point
-  elsewhere.
-- **Cost of waiting:** low now, high after the first article or release.
+- **Choice:** Bastida. The Python package is `bastida`.
+- **Reason:** the working name AutoHarness was already used by a paper on the same topic, a PyPI package and several
+  repositories. On this date `bastida` was unused on PyPI and no known software project was found on GitHub.
 
 ## 3. Build the evaluation kernel or use Inspect AI?
 
