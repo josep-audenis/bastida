@@ -1,7 +1,7 @@
 # Architecture proposal
 
-Status: **proposal, partly built**. The isolated runner (section 4) and the first benchmark (section 5) exist. The model
-gateway, meta-agent, optimizer and archive do not. Evidence is in
+Status: **proposal, partly built**. The isolated runner and model gateway (section 4) and the first benchmark (section 5)
+exist, with a scripted model only. A real provider, the meta-agent, optimizer and archive do not. Evidence is in
 [related work](../research/related-work.md); choices that need the owner are in
 [open decisions](../decisions/open-decisions.md).
 
@@ -133,7 +133,7 @@ runs and files, never declared by the candidate.
 | MCP over stdio | Yes | Yes | Roles inverted: the client launches the server, and servers must not send requests |
 
 **Recommendation:** [JSON-RPC 2.0](https://www.jsonrpc.org/specification), one message per line, over container stdio.
-The host sends `run` with the task. The candidate may send `tool.call`, and later `model.call`. Its response to `run` is
+The host sends `run` with the task. The candidate may send `tool.call` and `model.call`. Its response to `run` is
 the final answer. The runner handles one request at a time for now; request ids allow parallel calls later. The helper
 module `harness.py` redirects ordinary output to stderr. A loopback HTTP adapter can come later so that
 standard provider SDKs work; Inspect shows that this pattern is viable.
@@ -143,7 +143,7 @@ sequenceDiagram
   participant H as Host gateway
   participant C as Candidate
   H->>C: run(task)
-  C->>H: model.call(messages, tools)
+  C->>H: model.call(messages, tools, max_output_tokens)
   H->>H: reserve worst-case cost, or refuse
   H-->>C: response and remaining budget
   C->>H: tool.call(name, arguments)
@@ -155,8 +155,16 @@ sequenceDiagram
 
 Reserving the worst-case cost before each call makes the budget a real cap. LiteLLM's documentation says its own budget
 reservation is [not a hard ceiling](https://docs.litellm.ai/docs/proxy/budgets), and its PyPI package was
-[compromised in March 2026](https://docs.litellm.ai/blog/security-update-march-2026). The first gateway should be a thin
-internal interface with a scripted model and one real provider.
+[compromised in March 2026](https://docs.litellm.ai/blog/security-update-march-2026). The gateway is therefore a thin
+internal interface.
+
+**Built** in [`bastida/gateway.py`](../../bastida/gateway.py), with a scripted model. One budget covers a run
+and a second one covers all runs together. A call that could exceed the run budget is refused and the candidate is told, so it can finish
+without the model. An empty total budget stops everything, because that is not the candidate's fault. The candidate cannot
+choose the model or pass options other than messages, tools and an output limit.
+
+Open until the first real provider: the worst case counts one token per byte of input, which is too high for English text
+and ignores tokens that a provider adds itself. Time spent waiting for the model counts towards the run's time limit.
 
 ### Isolation
 
@@ -215,7 +223,7 @@ It follows [tau-bench](https://arxiv.org/abs/2406.12045) in scoring the final st
 | Agents that do nothing or only claim success score zero | Passes |
 | Always refusing scores low | About a fifth of `dev`, because some refusals are correct |
 | Broken and hostile candidates are stopped with a clear reason and reach nothing on the host | Passes for the cases in `tests/test_runner.py` |
-| A minimal agent with a language model scores between roughly 20% and 80% | Needs the model gateway |
+| A minimal agent with a language model scores between roughly 20% and 80% | Needs a real model |
 
 **Known limits:** messages come from a few fixed templates, so code with regular expressions can solve everything, as the
 handwritten agent shows. If generated agents do the same, the wording needs more variety. The generator is public, so test
@@ -273,7 +281,7 @@ Each phase ends with something that runs and can be shown.
 Phase 1 layout, to grow only when needed:
 
 ```text
-bastida/           runner, later gateway and optimizer; needs no installation
+bastida/           runner and gateway, later the optimizer; needs no installation
 benchmarks/orderdesk/
 examples/          handwritten candidates
 tests/

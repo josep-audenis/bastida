@@ -8,8 +8,8 @@ agent, watches it fail, rewrites it and keeps what works.
 A *harness* is the software around a language model: what the model sees, which tools it can use, how it recovers from
 errors and when it stops. Think of AutoML, applied to that software instead of to the model.
 
-> **Status: early.** The first test environment and the isolated runner work. The optimizer does not exist yet, and no
-> result is claimed.
+> **Status: early.** The first test environment, the isolated runner and the model gateway work, so far only with a
+> fake scripted model. The optimizer does not exist yet, and no result is claimed.
 
 ## How it will work
 
@@ -47,7 +47,9 @@ docker pull python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac3
 python -m benchmarks.orderdesk --candidate examples/simple
 ```
 
-[`examples/simple/agent.py`](examples/simple/agent.py) shows what such an agent looks like. The container limits accidents
+[`examples/simple/agent.py`](examples/simple/agent.py) shows what such an agent looks like.
+[`examples/tool_loop`](examples/tool_loop/agent.py) uses a language model. For now that model is a small script which can
+only look up an order status, so its scores say nothing about real models. The container limits accidents
 and simple misbehaviour. It is not a safe place for deliberately hostile code.
 
 ## Roadmap
@@ -55,7 +57,7 @@ and simple misbehaviour. It is not a safe place for deliberately hostile code.
 | Phase | Goal | State |
 |---|---|---|
 | 0 | Research and architecture | Done, open to revision |
-| 1 | Reference environment, runner and evaluator with handwritten agents | Done, except for the model gateway |
+| 1 | Reference environment, runner and evaluator with handwritten agents | Done with a scripted model, no real provider yet |
 | 2 | First optimizer: from an empty workspace to a working, improving agent | Not started |
 | 3 | Evolutionary optimizer: populations, recombination, quality against cost | Not started |
 | 4 | Interactive replay of real optimization runs | Not started |

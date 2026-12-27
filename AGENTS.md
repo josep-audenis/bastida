@@ -2,8 +2,9 @@
 
 ## Current status
 
-Phase 1. The `orderdesk` environment (`benchmarks/orderdesk`) and the isolated runner (`bastida/runner.py`) exist. The
-model gateway, meta-agent and optimizer do not.
+Phase 1. The `orderdesk` environment (`benchmarks/orderdesk`), the isolated runner (`bastida/runner.py`) and the model
+gateway (`bastida/gateway.py`) exist. The only model is a script, `benchmarks/orderdesk/scripted.py`. A real provider, the
+meta-agent and the optimizer do not exist.
 
 ```text
 python -m benchmarks.orderdesk           demo with handwritten agents
@@ -14,6 +15,7 @@ ruff check . && ruff format --check .    lint and format, need ruff
 
 `run_task` runs agents inside the host process. Use it only for handwritten agents. Generated code goes through
 `run_isolated`. Whatever a handler passed to `run_candidate` allows is what a candidate can do, so keep handlers narrow.
+Every model call goes through a `ModelGateway`: a new one for each run, all sharing one total `Budget`.
 
 The direction is settled; the design in [the proposal](docs/architecture/proposal.md) is not fully approved. Check
 [decisions](docs/decisions/open-decisions.md) and get the owner's go-ahead before starting a phase.

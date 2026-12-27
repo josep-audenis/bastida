@@ -52,6 +52,21 @@ def call_tool(name, **args):
     return request("tool.call", {"name": name, "args": args})
 
 
+def call_model(messages, tools=(), max_output_tokens=None):
+    """Ask the language model. Returns {"message": ..., "cost_usd": ..., "budget_left_usd": ..., ...}.
+
+    Append the message to your messages to continue the conversation. bastida/gateway.py describes the formats.
+    Raises HostError if the request is invalid, the budget is too low or the provider failed.
+    """
+    params = {"messages": messages, "tools": list(tools)}
+    if max_output_tokens is not None:
+        params["max_output_tokens"] = max_output_tokens
+    result = request("model.call", params)
+    if "error" in result:
+        raise HostError(result["error"])
+    return result
+
+
 def run(agent):
     """Wait for the task, call agent(task) and send back what it returns."""
     start = _receive()

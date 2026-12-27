@@ -4,9 +4,13 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from bastida.gateway import Budget, ModelGateway
+from bastida.runner import Limits
+
 from .agents import AGENTS
 from .evaluate import Result, run_isolated, run_task
-from .tasks import SPLITS, make_split
+from .scripted import FAKE_PRICE, scripted_model
+from .tasks import SPLITS, Task, make_split
 
 
 def main() -> None:
@@ -23,9 +27,17 @@ def main() -> None:
 
     results: dict[str, list[Result]]
     if args.candidate:
+        print("The language model is a script, so scores and costs say nothing about real models.")
+        total = Budget(1.00)
+
+        def run(task: Task) -> Result:
+            gateway = ModelGateway(scripted_model, FAKE_PRICE, Budget(0.10), total)
+            return run_isolated(args.candidate, task, Limits(), gateway)
+
         with ThreadPoolExecutor(args.workers) as pool:
-            done = pool.map(lambda task: run_isolated(args.candidate, task), tasks)
-            results = {args.candidate.name: list(done)}
+            results = {args.candidate.name: list(pool.map(run, tasks))}
+        calls = sum(len(result.model_calls) for result in results[args.candidate.name])
+        print(f"{calls} model calls, made-up cost ${total.used:.4f}")
     else:
         print("Handwritten agents, no language model involved.")
         results = {name: [run_task(agent, task) for task in tasks] for name, agent in AGENTS.items()}

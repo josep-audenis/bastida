@@ -1,10 +1,11 @@
 """Scores a finished task by looking at the shop, never at what the agent claims to have done."""
 
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from bastida.gateway import ModelGateway
 from bastida.runner import Limits, run_candidate
 
 from .tasks import Task
@@ -21,6 +22,7 @@ class Result:
     problems: list[str]  # empty means passed
     calls: list[dict[str, Any]]
     stderr: str = ""
+    model_calls: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def passed(self) -> bool:
@@ -59,8 +61,11 @@ def run_task(agent: Agent, task: Task) -> Result:
     return Result(task.id, task.family, problems, world.calls)
 
 
-def run_isolated(directory: Path, task: Task, limits: Limits = Limits()) -> Result:
-    """Run the candidate in `directory` in a container. The shop and the solution stay in this process."""
+def run_isolated(directory: Path, task: Task, limits: Limits = Limits(), gateway: ModelGateway | None = None) -> Result:
+    """Run the candidate in `directory` in a container. The shop and the solution stay in this process.
+
+    Without a gateway the candidate has no language model. Pass a new gateway for every run.
+    """
     world = task.world()
     visible = {
         "instructions": INSTRUCTIONS,
@@ -68,6 +73,8 @@ def run_isolated(directory: Path, task: Task, limits: Limits = Limits()) -> Resu
         "tools": {tool: {arg: kind.__name__ for arg, kind in args.items()} for tool, args in TOOLS.items()},
     }
     handlers = {"tool.call": lambda params: world.call(params.get("name"), params.get("args"))}
+    if gateway:
+        handlers["model.call"] = gateway.call
     run = run_candidate(directory, visible, handlers, limits)
     problems = [run.error] if run.error else score(task, world.state, run.answer)
-    return Result(task.id, task.family, problems, world.calls, run.stderr)
+    return Result(task.id, task.family, problems, world.calls, run.stderr, gateway.calls if gateway else [])
